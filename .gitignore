@@ -1,0 +1,8 @@
+.venv/
+data/raw/
+data/processed/
+*.duckdb
+mlflow.db
+mlruns/
+__pycache__/
+.ipynb_checkpoints/
