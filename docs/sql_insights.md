@@ -94,3 +94,19 @@
 - 2019 and 2022 have exactly the same number of active customers (88,203).
 - AOV is almost perfectly linear in the number of items.
 - Only the fashion category has discounts.
+
+## 7. Update: the 2025 cancellation spike is a data cut-off artefact
+
+The extra check (`src/check_cancellations.py`) shows that the high canceled share in 2025 is caused by the end of the data, not by real cancellations:
+
+- The canceled share is normal in every month of 2025 until October (4.7% to 5.1%) and slightly higher in November (6.8%, similar to November 2024 with 7.1%).
+- In **December 2025 it jumps to 31.2%**. Day by day it grows from about 11% on 17 December to **100% on 29, 30 and 31 December**.
+- The last recorded delivery is on 2025-12-31 23:59:35, while estimated delivery dates go up to 2026-01-20.
+- Conclusion: orders placed in the last weeks of December have no delivery date because the delivery would fall after the end of the data, and they are labelled `canceled`. These are **not real cancellations**.
+
+Consequences:
+
+- December 2025 delivered revenue (41.9M) and the 2025 total (247.9M) are **understated**, so the 2025 growth of +18.1% and the November + December share of about 41% are also affected.
+- The order status of orders placed after mid-December 2025 is unreliable.
+- **Decision:** the machine learning data (features and labels) uses orders up to **2025-11-30** only. December 2025 is flagged as incomplete in the dashboard.
+- In the earlier years the canceled share is about 5% in normal months and about 7% in November and December.
