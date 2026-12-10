@@ -30,7 +30,8 @@ COPY --chown=app:app models/order_value_regression_metadata.json ./models/
 # Run as non-root user
 USER app
 
-EXPOSE 8000 8501
+EXPOSE 8000 8501 10000
 
-# Default service: FastAPI
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+USER app
+
+CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
