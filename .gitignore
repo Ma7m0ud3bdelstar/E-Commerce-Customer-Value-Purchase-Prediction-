@@ -31,9 +31,9 @@ data/processed/
 # Serialized model files
 *.joblib
 !models/order_value_regressor.joblib
+!models/high_value_order_classifier.joblib
 *.pkl
 *.pickle
-
 # Environment variables and secrets
 .env
 .env.*
@@ -46,8 +46,7 @@ data/processed/
 .DS_Store
 Thumbs.db
 
-# Local dependency snapshot
-/requirements-lock.txt
+
 
 # Separate project notebook
 /urban_delivery_analysis2.ipynb

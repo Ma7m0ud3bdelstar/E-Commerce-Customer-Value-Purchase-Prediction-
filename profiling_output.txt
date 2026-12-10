@@ -1,0 +1,154 @@
+=== 1. LOADING RAW CSV FILES ===
+customers.csv                            -> raw_customers          ( 1,000,000 rows)
+geolocation.csv                          -> raw_geolocation        (    11,500 rows)
+order_items.csv                          -> raw_order_items        ( 2,199,819 rows)
+order_payments.csv                       -> raw_order_payments     ( 1,149,371 rows)
+order_reviews.csv                        -> raw_order_reviews      (   933,748 rows)
+orders.csv                               -> raw_orders             ( 1,000,000 rows)
+products.csv                             -> raw_products           (     2,000 rows)
+sellers.csv                              -> raw_sellers            (       500 rows)
+
+=== 2. TABLE SCHEMAS & SUMMARIES ===
+
+[Table: raw_customers]
+             column_name column_type                                  min                                  max  approx_unique   count  null_percentage
+             customer_id     VARCHAR 00000ab5-aa7f-437f-aa2d-5cec354bb818 fffffc70-386b-4362-a678-a28f5c6b00a9         939253 1000000              0.0
+      customer_unique_id     VARCHAR 00000ce0-2e08-4b89-ba86-0c8698b2d4fb ffffc93d-3ac8-4375-a7b3-261878edc216         278641 1000000              0.0
+           customer_name     VARCHAR                         Aaron Acosta                            Zoe Young         150911 1000000              0.0
+         customer_gender     VARCHAR                                    F                                    M              2 1000000              0.0
+            customer_age      BIGINT                                   18                                   70             52 1000000              0.0
+customer_zip_code_prefix      BIGINT                                10010                                98199            875 1000000              0.0
+           customer_city     VARCHAR                              Atlanta                              Seattle             10 1000000              0.0
+          customer_state     VARCHAR                                   AZ                                   WA             10 1000000              0.0
+        customer_segment     VARCHAR                             Consumer                                  VIP              3 1000000              0.0
+
+[Table: raw_geolocation]
+      column_name column_type                 min                max  approx_unique  count  null_percentage
+  zip_code_prefix      BIGINT               10010              98199            875  11500              0.0
+  geolocation_lat      DOUBLE  25.661831419358602  47.70593869492262          10821  11500              0.0
+  geolocation_lng      DOUBLE -122.43199174381151 -73.90605885757311          12109  11500              0.0
+ geolocation_city     VARCHAR             Atlanta            Seattle             10  11500              0.0
+geolocation_state     VARCHAR                  AZ                 WA             10  11500              0.0
+
+[Table: raw_order_items]
+        column_name column_type                                  min                                  max  approx_unique   count  null_percentage
+           order_id     VARCHAR 000003f1-ada6-4949-b230-15fd174e7bfe ffffd554-fe84-4d6e-ab63-6f5dadbae0af         995281 2199819              0.0
+      order_item_id      BIGINT                                    1                                    6              6 2199819              0.0
+         product_id     VARCHAR 00078596-b7ae-4c45-b1e8-c9a480957b28 fff23255-c364-4b86-a1bf-9a22052d62db           2030 2199819              0.0
+          seller_id     VARCHAR 00a0b558-c880-43f0-bdd2-38b8602d8f87 feeb5b91-2d99-4d16-8c3a-8a191d2ef3c3            488 2199819              0.0
+shipping_limit_date   TIMESTAMP                  2019-01-04 01:21:03                  2026-01-03 23:59:31        1018402 2199819              0.0
+              price      DOUBLE                                10.01                              1999.85           6800 2199819              0.0
+      freight_value      DOUBLE                                 5.06                               250.29          23262 2199819              0.0
+      discount_rate      DOUBLE                                  0.0                                  0.3             22 2199819              0.0
+
+[Table: raw_order_payments]
+         column_name column_type                                  min                                  max  approx_unique   count  null_percentage
+            order_id     VARCHAR 000003f1-ada6-4949-b230-15fd174e7bfe ffffd554-fe84-4d6e-ab63-6f5dadbae0af         995281 1149371              0.0
+  payment_sequential      BIGINT                                    1                                    2              2 1149371              0.0
+        payment_type     VARCHAR                            apple_pay                              voucher              7 1149371              0.0
+payment_installments      BIGINT                                    1                                   12             12 1149371              0.0
+       payment_value      DOUBLE                                15.55                             11054.52         298237 1149371              0.0
+
+[Table: raw_order_reviews]
+            column_name column_type                                             min                                     max  approx_unique  count  null_percentage
+              review_id     VARCHAR            00000e81-cac7-4ce2-a44d-07e4f7f7463a    ffffffb9-e0a5-4e8f-90ef-d04ad88f7be0         958463 933748              0.0
+               order_id     VARCHAR            000003f1-ada6-4949-b230-15fd174e7bfe    ffffd554-fe84-4d6e-ab63-6f5dadbae0af         914273 933748              0.0
+           review_score      BIGINT                                               1                                       5              5 933748              0.0
+   review_comment_title     VARCHAR                                         Amazing                                Terrible             14 933748              0.0
+ review_comment_message     VARCHAR Not bad, but not great either. Average quality. The service is terrible. Too expensive.            658 933748              0.0
+   review_creation_date   TIMESTAMP                             2019-01-05 18:51:36                     2026-01-07 23:45:12         941120 933748              0.0
+review_answer_timestamp   TIMESTAMP                             2019-01-05 20:51:36                     2026-01-08 01:45:12         903901 933748              0.0
+
+[Table: raw_orders]
+                  column_name column_type                                  min                                  max  approx_unique   count  null_percentage
+                     order_id     VARCHAR 000003f1-ada6-4949-b230-15fd174e7bfe ffffd554-fe84-4d6e-ab63-6f5dadbae0af         995281 1000000             0.00
+                  customer_id     VARCHAR 00000ab5-aa7f-437f-aa2d-5cec354bb818 fffffc70-386b-4362-a678-a28f5c6b00a9         939253 1000000             0.00
+                 order_status     VARCHAR                             canceled                            delivered              2 1000000             0.00
+     order_purchase_timestamp   TIMESTAMP                  2019-01-01 01:21:03                  2025-12-31 23:59:31        1015912 1000000             0.00
+            order_approved_at   TIMESTAMP                  2019-01-01 03:20:54                  2026-01-01 09:38:05         986846 1000000             0.00
+ order_delivered_carrier_date   TIMESTAMP                  2019-01-02 03:20:54                  2025-12-29 23:56:55         891480 1000000             6.63
+order_delivered_customer_date   TIMESTAMP                  2019-01-04 07:29:50                  2025-12-31 23:59:35         929733 1000000             6.63
+order_estimated_delivery_date   TIMESTAMP                  2019-01-06 07:29:50                  2026-01-20 02:22:01        1032917 1000000             0.00
+
+[Table: raw_products]
+          column_name column_type                                    min                                  max  approx_unique  count  null_percentage
+           product_id     VARCHAR   00078596-b7ae-4c45-b1e8-c9a480957b28 fff23255-c364-4b86-a1bf-9a22052d62db           2030   2000              0.0
+product_category_name     VARCHAR                                   auto                                 toys              7   2000              0.0
+         product_name     VARCHAR Activity they: Herself court her civil               Zenith X919 Headphones           1520   2000              0.0
+        product_brand     VARCHAR                                   Apex                               Zenith              8   2000              0.0
+     product_weight_g      BIGINT                                    100                                49869           1663   2000              0.0
+    product_length_cm      BIGINT                                      5                                  199            192   2000              0.0
+    product_height_cm      BIGINT                                      5                                   29             25   2000              0.0
+     product_width_cm      BIGINT                                      5                                   29             25   2000              0.0
+                 cost      DOUBLE                                   4.43                              1693.12           1828   2000              0.0
+                price      DOUBLE                                  10.01                              1999.85           1900   2000              0.0
+
+[Table: raw_sellers]
+           column_name column_type                                  min                                  max  approx_unique  count  null_percentage
+             seller_id     VARCHAR 00a0b558-c880-43f0-bdd2-38b8602d8f87 feeb5b91-2d99-4d16-8c3a-8a191d2ef3c3            488    500              0.0
+   seller_company_name     VARCHAR                      Abbott-Anderson                            Yu-Rivera            490    500              0.0
+   seller_contact_name     VARCHAR                        Aaron Swanson                        Zachary Gould            474    500              0.0
+ seller_contact_gender     VARCHAR                                    F                                    M              2    500              0.0
+    seller_contact_age      BIGINT                                   18                                   70             48    500              0.0
+seller_zip_code_prefix      BIGINT                                10011                                98198            355    500              0.0
+           seller_city     VARCHAR                              Atlanta                              Seattle             10    500              0.0
+          seller_state     VARCHAR                                   AZ                                   WA             10    500              0.0
+
+=== 3. KEY UNIQUENESS CHECKS ===
+
+--- Duplicate order_id in raw_orders ---
+ dup_orders
+          0
+
+--- Duplicate customer_id vs customer_unique_id in raw_customers ---
+ total_rows  distinct_customer_id  distinct_unique_id
+    1000000               1000000              279199
+
+--- Duplicate product_id in raw_products ---
+ dup_products
+            0
+
+--- Duplicate seller_id in raw_sellers ---
+ dup_sellers
+           0
+
+=== 4. ORPHAN FOREIGN KEY CHECKS ===
+
+--- Orphan order_items -> orders ---
+ orphan_items
+            0
+
+--- Orphan order_items -> products ---
+ orphan_products
+               0
+
+--- Orphan orders -> customers ---
+ orphan_customers
+                0
+
+--- Orphan order_payments -> orders ---
+ orphan_payments
+               0
+
+--- Orphan order_reviews -> orders ---
+ orphan_reviews
+              0
+
+=== 5. DATE RANGE, STATUSES & SUSPICIOUS VALUES ===
+
+--- Order purchase date range ---
+           min_date            max_date
+2019-01-01 01:21:03 2025-12-31 23:59:31
+
+--- Order status distribution ---
+order_status    cnt
+   delivered 933748
+    canceled  66252
+
+--- Suspicious prices / freight in raw_order_items ---
+ non_positive_price  negative_freight
+                  0                 0
+
+--- Suspicious payment_value in raw_order_payments ---
+ non_positive_payment
+                    0
