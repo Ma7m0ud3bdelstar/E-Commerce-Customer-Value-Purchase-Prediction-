@@ -1,0 +1,52 @@
+{
+    "task": "Order-Value Regression",
+    "model_name": "RandomForestRegressor",
+    "target": "order_value",
+    "target_transformation": {
+        "forward": "log1p",
+        "inverse": "expm1"
+    },
+    "features": [
+        "n_items",
+        "n_categories",
+        "weight_g",
+        "distance_km",
+        "discount_rate",
+        "month",
+        "dow",
+        "hour",
+        "is_weekend",
+        "same_state",
+        "category",
+        "segment",
+        "state",
+        "seller_state"
+    ],
+    "feature_groups": {
+        "num": [
+            "n_items",
+            "n_categories",
+            "weight_g",
+            "distance_km",
+            "discount_rate",
+            "month",
+            "dow",
+            "hour",
+            "is_weekend",
+            "same_state"
+        ],
+        "cat": [
+            "category",
+            "segment",
+            "state",
+            "seller_state"
+        ]
+    },
+    "n_features": 14,
+    "model_parameters": {
+        "max_depth": 12,
+        "min_samples_leaf": 20,
+        "n_jobs": -1,
+        "random_state": 42
+    }
+}

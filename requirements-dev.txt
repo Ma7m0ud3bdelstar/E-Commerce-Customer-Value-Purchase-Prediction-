@@ -1,0 +1,20 @@
+-r requirements.txt
+
+# Testing
+pytest==9.2.0
+
+# Jupyter Environment
+jupyter==1.1.1
+ipykernel==7.4.0
+ipython==9.19.1
+
+# Data Processing
+pyarrow==26.0.1
+
+# Visualization
+matplotlib==3.11.2
+plotly==7.2.0
+
+# Machine Learning Research
+shap==0.54.1
+xgboost==3.4.1

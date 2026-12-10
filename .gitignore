@@ -1,0 +1,53 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv-*/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# MLflow local tracking
+mlruns/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+
+# Local datasets
+data/raw/
+data/processed/
+*.duckdb
+
+# Serialized model files
+*.joblib
+!models/order_value_regressor.joblib
+*.pkl
+*.pickle
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local dependency snapshot
+/requirements-lock.txt
+
+# Separate project notebook
+/urban_delivery_analysis2.ipynb
