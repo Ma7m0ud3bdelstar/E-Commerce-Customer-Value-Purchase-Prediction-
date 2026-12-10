@@ -1,8 +1,27 @@
 
+
 from __future__ import annotations
+
+import sys
+from pathlib import Path
 
 import streamlit as st
 import plotly.express as px
+
+
+# ==========================================
+# Project Root Configuration
+# ==========================================
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+
+# ==========================================
+# Project Imports
+# ==========================================
 
 from app.database import (
     get_order_summary,
@@ -11,6 +30,8 @@ from app.database import (
     get_state_metrics,
     get_recent_orders,
 )
+
+from src.predict import predict_order_value
 
 from src.predict import predict_order_value
 
