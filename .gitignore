@@ -50,3 +50,4 @@ Thumbs.db
 
 # Separate project notebook
 /urban_delivery_analysis2.ipynb
+app/data/order_features_sample.parquet

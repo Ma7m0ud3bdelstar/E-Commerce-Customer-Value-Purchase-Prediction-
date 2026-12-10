@@ -1,0 +1,47 @@
+
+# Git
+.git/
+.gitignore
+
+# Python environment
+.venv/
+**/.venv/
+venv/
+env/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Unneeded datasets
+data/raw/
+data/processed/
+data/*.duckdb
+
+# Local MLflow tracking
+mlflow.db*
+mlruns/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Development dependencies
+requirements-dev.txt
+
+# Sample data (keep the full serving dataset)
+app/data/order_features_sample.parquet
+
+# Exclude unrelated models
+*.joblib
+!models/order_value_regressor.joblib
