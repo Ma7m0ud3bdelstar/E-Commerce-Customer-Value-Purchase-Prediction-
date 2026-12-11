@@ -104,12 +104,10 @@ _model = None
 _high_value_model = None
 
 
+
 def load_model(reload: bool = False):
     """
-    Load the champion regression model from MLflow Registry.
-
-    If the local MLflow Registry is unavailable,
-    fall back to the bundled joblib model.
+    Load the bundled Joblib regression model.
     """
 
     global _model
@@ -117,35 +115,14 @@ def load_model(reload: bool = False):
     if _model is not None and not reload:
         return _model
 
-    registry_error = None
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            f"Joblib model file was not found: {MODEL_PATH}"
+        )
 
-    # 1. Try MLflow Registry when its database exists
-    if DB_PATH.is_file():
-        mlflow.set_tracking_uri(TRACKING_URI)
+    _model = joblib.load(MODEL_PATH)
+    return _model
 
-        try:
-            _model = mlflow.sklearn.load_model(MODEL_URI)
-            return _model
-
-        except Exception as exc:
-            registry_error = exc
-
-    # 2. Fall back to the bundled model
-    if MODEL_PATH.is_file():
-        _model = joblib.load(MODEL_PATH)
-        return _model
-
-    # 3. Neither source is available
-    if registry_error is not None:
-        raise RuntimeError(
-            "Could not load the model from MLflow Registry "
-            "or find the fallback joblib file."
-        ) from registry_error
-
-    raise FileNotFoundError(
-        "Neither a local MLflow database nor a fallback "
-        f"model file was found. Expected: {MODEL_PATH}"
-    )
 
 
 def load_high_value_model(reload: bool = False):

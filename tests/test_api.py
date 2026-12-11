@@ -68,7 +68,7 @@ def test_valid_prediction():
     data = response.json()
 
     assert data["predicted_order_value"] == pytest.approx(
-        126.24681849064106,
+        125.87215380332103,
         abs=1e-6
     )
 
