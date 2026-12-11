@@ -17,8 +17,13 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
+# Order Value Regression
 DB_PATH = PROJECT_ROOT / "mlflow.db"
-MODEL_PATH = PROJECT_ROOT / "models" / "order_value_regressor.joblib"
+
+MODEL_PATH = (
+    PROJECT_ROOT / "models" / "order_value_regressor.joblib"
+)
+
 METADATA_PATH = (
     PROJECT_ROOT / "models" / "order_value_regression_metadata.json"
 )
@@ -30,8 +35,18 @@ MODEL_ALIAS = "champion"
 MODEL_URI = f"models:/{MODEL_NAME}@{MODEL_ALIAS}"
 
 
+# High-Value Order Classification
+HIGH_VALUE_MODEL_PATH = (
+    PROJECT_ROOT / "models" / "high_value_order_classifier.joblib"
+)
+
+HIGH_VALUE_METADATA_PATH = (
+    PROJECT_ROOT / "models" / "high_value_order_metadata.json"
+)
+
+
 # =========================
-# Load Model Metadata
+# Load Regression Metadata
 # =========================
 
 if not METADATA_PATH.exists():
@@ -54,19 +69,49 @@ if set(NUM_FEATURES + CAT_FEATURES) != set(FEATURES):
 
 
 # =========================
+# Load High-Value Metadata
+# =========================
+
+if not HIGH_VALUE_METADATA_PATH.exists():
+    raise FileNotFoundError(
+        f"High-Value metadata not found: {HIGH_VALUE_METADATA_PATH}"
+    )
+
+with HIGH_VALUE_METADATA_PATH.open("r", encoding="utf-8") as file:
+    high_value_metadata = json.load(file)
+
+HIGH_VALUE_FEATURES = high_value_metadata["features"]
+
+HIGH_VALUE_THRESHOLD = float(
+    high_value_metadata["threshold"]
+)
+
+HIGH_VALUE_CUTOFF = float(
+    high_value_metadata["high_value_definition"]["value"]
+)
+
+if len(HIGH_VALUE_FEATURES) != high_value_metadata["n_features"]:
+    raise ValueError(
+        "High-Value feature count does not match metadata."
+    )
+
+
+# =========================
 # Model Loading
 # =========================
 
 _model = None
+_high_value_model = None
 
 
 def load_model(reload: bool = False):
     """
-    Load the champion model from MLflow Registry.
+    Load the champion regression model from MLflow Registry.
 
     If the local MLflow Registry is unavailable,
     fall back to the bundled joblib model.
     """
+
     global _model
 
     if _model is not None and not reload:
@@ -103,13 +148,34 @@ def load_model(reload: bool = False):
     )
 
 
+def load_high_value_model(reload: bool = False):
+    """
+    Load the High-Value Order Classifier from Joblib.
+    """
+
+    global _high_value_model
+
+    if _high_value_model is not None and not reload:
+        return _high_value_model
+
+    if not HIGH_VALUE_MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            f"High-Value model not found: {HIGH_VALUE_MODEL_PATH}"
+        )
+
+    _high_value_model = joblib.load(HIGH_VALUE_MODEL_PATH)
+
+    return _high_value_model
+
+
 # =========================
-# Input Validation
+# Regression Input Validation
 # =========================
 
 def _prepare_input(data):
     """
-    Validate input and arrange features in the expected order.
+    Validate regression input and arrange features
+    in the expected order.
 
     Accepts a dictionary for one order or a DataFrame
     for multiple orders.
@@ -131,7 +197,10 @@ def _prepare_input(data):
         is_single = True
 
     elif isinstance(data, pd.DataFrame):
-        missing = [col for col in FEATURES if col not in data.columns]
+        missing = [
+            col for col in FEATURES
+            if col not in data.columns
+        ]
 
         if missing:
             raise ValueError(
@@ -161,7 +230,7 @@ def _prepare_input(data):
 
 
 # =========================
-# Prediction
+# Regression Prediction
 # =========================
 
 def predict_order_value(data):
@@ -175,7 +244,10 @@ def predict_order_value(data):
 
     model = load_model()
 
-    predictions = np.asarray(model.predict(X), dtype=float)
+    predictions = np.asarray(
+        model.predict(X),
+        dtype=float
+    )
 
     if is_single:
         return float(predictions[0])
@@ -185,3 +257,86 @@ def predict_order_value(data):
         index=X.index,
         name="predicted_order_value"
     )
+
+
+# =========================
+# High-Value Input Validation
+# =========================
+
+def _prepare_high_value_input(data):
+    """
+    Validate High-Value classifier input
+    and arrange features in the expected order.
+    """
+
+    if not isinstance(data, dict):
+        raise TypeError(
+            "High-Value input must be a dictionary."
+        )
+
+    missing = [
+        feature for feature in HIGH_VALUE_FEATURES
+        if feature not in data
+    ]
+
+    if missing:
+        raise ValueError(
+            f"Missing required High-Value features: {missing}"
+        )
+
+    X = pd.DataFrame(
+        [[data[feature] for feature in HIGH_VALUE_FEATURES]],
+        columns=HIGH_VALUE_FEATURES
+    )
+
+    try:
+        X = X.apply(pd.to_numeric, errors="raise")
+    except (ValueError, TypeError) as exc:
+        raise ValueError(
+            "All High-Value features must contain numeric values."
+        ) from exc
+
+    return X
+
+
+# =========================
+# High-Value Order Prediction
+# =========================
+
+def predict_high_value_order(data):
+    """
+    Predict whether an order is High Value or Regular Value.
+
+    Uses the probability threshold saved in metadata.
+
+    Returns:
+        prediction: 0 or 1
+        label: High Value or Regular Value
+        probability: probability of High Value
+        threshold: classification probability threshold
+        cutoff: monetary cutoff used to define the target
+    """
+
+    X = _prepare_high_value_input(data)
+
+    model = load_high_value_model()
+
+    probability = float(
+        model.predict_proba(X)[0, 1]
+    )
+
+    prediction = int(
+        probability >= HIGH_VALUE_THRESHOLD
+    )
+
+    return {
+        "prediction": prediction,
+        "label": (
+            "High Value"
+            if prediction == 1
+            else "Regular Value"
+        ),
+        "probability": probability,
+        "threshold": HIGH_VALUE_THRESHOLD,
+        "cutoff": HIGH_VALUE_CUTOFF
+    }
