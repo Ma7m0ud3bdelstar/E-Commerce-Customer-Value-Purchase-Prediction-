@@ -21,6 +21,13 @@ URBAN_DATA_PATH = (
     PROJECT_ROOT / "app" / "data" / "urban_delivery_features.parquet"
 )
 
+PRODUCT_DATA_PATH = (
+    PROJECT_ROOT / "app" / "data" / "product_metrics.parquet"
+)
+
+MONTHLY_PRODUCT_DATA_PATH = (
+    PROJECT_ROOT / "app" / "data" / "monthly_product_metrics.parquet"
+)
 
 # ==========================================
 # Database Connections
@@ -153,79 +160,38 @@ def get_category_metrics() -> pd.DataFrame:
 
 # Product analytics functions will be added here.
 
-def get_product_summary():
+
+def get_product_summary() -> pd.DataFrame:
     con = duckdb.connect()
+
     try:
-        products_path = (PROJECT_ROOT / "data" / "raw" / "products.csv").as_posix()
-        items_path = (PROJECT_ROOT / "data" / "raw" / "order_items.csv").as_posix()
-        orders_path = (PROJECT_ROOT / "data" / "raw" / "orders.csv").as_posix()
-
-        query = """
+        return con.execute("""
             SELECT
-                COUNT(DISTINCT oi.product_id) AS products_sold,
-                COUNT(*) AS units_sold,
-                SUM(oi.price) AS total_revenue,
-                SUM(oi.price - p.cost) AS gross_product_profit,
-                SUM(oi.price - p.cost) / NULLIF(SUM(oi.price), 0) * 100
+                COUNT(DISTINCT product_id) AS products_sold,
+                SUM(units_sold) AS units_sold,
+                SUM(revenue) AS total_revenue,
+                SUM(gross_profit) AS gross_product_profit,
+                SUM(gross_profit) /
+                    NULLIF(SUM(revenue), 0) * 100
                     AS gross_margin_pct
-            FROM read_csv_auto(?) oi
-            JOIN read_csv_auto(?) o
-                ON oi.order_id = o.order_id
-            JOIN read_csv_auto(?) p
-                ON oi.product_id = p.product_id
-            WHERE o.order_status = 'delivered'
-        """
-
-        return con.execute(
-            query,
-            [items_path, orders_path, products_path]
-        ).df()
+            FROM read_parquet(?)
+        """, [str(PRODUCT_DATA_PATH)]).fetchdf()
 
     finally:
         con.close()
 
 
-def get_product_metrics():
+
+
+def get_product_metrics() -> pd.DataFrame:
     con = duckdb.connect()
+
     try:
-        products_path = (PROJECT_ROOT / "data" / "raw" / "products.csv").as_posix()
-        items_path = (PROJECT_ROOT / "data" / "raw" / "order_items.csv").as_posix()
-        orders_path = (PROJECT_ROOT / "data" / "raw" / "orders.csv").as_posix()
-
-        query = """
-            SELECT
-                p.product_id,
-                p.product_name,
-                p.product_category_name AS category,
-                p.product_brand AS brand,
-                p.price AS catalog_price,
-                p.cost,
-                COUNT(*) AS units_sold,
-                COUNT(DISTINCT oi.order_id) AS orders_count,
-                SUM(oi.price) AS revenue,
-                SUM(oi.price - p.cost) AS gross_profit,
-                AVG(oi.price) AS avg_selling_price,
-                SUM(oi.price - p.cost) /
-                    NULLIF(SUM(oi.price), 0) * 100 AS gross_margin_pct
-            FROM read_csv_auto(?) oi
-            JOIN read_csv_auto(?) o
-                ON oi.order_id = o.order_id
-            JOIN read_csv_auto(?) p
-                ON oi.product_id = p.product_id
-            WHERE o.order_status = 'delivered'
-            GROUP BY
-                p.product_id,
-                p.product_name,
-                p.product_category_name,
-                p.product_brand,
-                p.price,
-                p.cost
-        """
-
-        return con.execute(
-            query,
-            [items_path, orders_path, products_path]
-        ).df()
+        return con.execute("""
+            SELECT *
+            FROM read_parquet(?)
+            ORDER BY revenue DESC
+        """, [str(PRODUCT_DATA_PATH)]).fetchdf()
 
     finally:
         con.close()
@@ -273,50 +239,16 @@ def get_product_brand_metrics() -> pd.DataFrame:
     )
 
 
+
 def get_monthly_product_metrics() -> pd.DataFrame:
     con = duckdb.connect()
 
     try:
-        products_path = (
-            PROJECT_ROOT / "data" / "raw" / "products.csv"
-        ).as_posix()
-
-        items_path = (
-            PROJECT_ROOT / "data" / "raw" / "order_items.csv"
-        ).as_posix()
-
-        orders_path = (
-            PROJECT_ROOT / "data" / "raw" / "orders.csv"
-        ).as_posix()
-
         return con.execute("""
-            SELECT
-                DATE_TRUNC(
-                    'month',
-                    o.order_purchase_timestamp
-                ) AS month,
-
-                COUNT(*) AS units_sold,
-
-                COUNT(DISTINCT oi.order_id) AS orders_count,
-
-                SUM(oi.price) AS revenue,
-
-                SUM(oi.price - p.cost) AS gross_profit
-
-            FROM read_csv_auto(?) oi
-
-            JOIN read_csv_auto(?) o
-                ON oi.order_id = o.order_id
-
-            JOIN read_csv_auto(?) p
-                ON oi.product_id = p.product_id
-
-            WHERE o.order_status = 'delivered'
-
-            GROUP BY 1
-            ORDER BY 1
-        """, [items_path, orders_path, products_path]).fetchdf()
+            SELECT *
+            FROM read_parquet(?)
+            ORDER BY month
+        """, [str(MONTHLY_PRODUCT_DATA_PATH)]).fetchdf()
 
     finally:
         con.close()
